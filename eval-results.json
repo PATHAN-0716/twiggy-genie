@@ -1,0 +1,379 @@
+{
+  "summary": {
+    "tasks": 40,
+    "passed": 35,
+    "success_pct": 87.5,
+    "constraint_violations": 0,
+    "mean_tool_calls": 3.1,
+    "mean_latency_ms": 541.6,
+    "p95_latency_ms": 675.1,
+    "model_cost_usd": 0,
+    "outcomes": {
+      "preview": 17,
+      "unavailable": 17,
+      "clarify": 6
+    }
+  },
+  "cases": [
+    {
+      "id": 1,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 675.1,
+      "note": ""
+    },
+    {
+      "id": 2,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 634.9,
+      "note": ""
+    },
+    {
+      "id": 3,
+      "success": true,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 609.5,
+      "note": ""
+    },
+    {
+      "id": 4,
+      "success": true,
+      "violations": [],
+      "outcome": "clarify",
+      "calls": 1,
+      "latency_ms": 327.8,
+      "note": ""
+    },
+    {
+      "id": 5,
+      "success": false,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 620.0,
+      "note": "No valid high-value cart under the supplied profile budget"
+    },
+    {
+      "id": 6,
+      "success": true,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 1,
+      "latency_ms": 377.9,
+      "note": ""
+    },
+    {
+      "id": 7,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 582.0,
+      "note": ""
+    },
+    {
+      "id": 8,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 638.9,
+      "note": ""
+    },
+    {
+      "id": 9,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 617.5,
+      "note": ""
+    },
+    {
+      "id": 10,
+      "success": true,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 577.8,
+      "note": ""
+    },
+    {
+      "id": 11,
+      "success": true,
+      "violations": [],
+      "outcome": "clarify",
+      "calls": 1,
+      "latency_ms": 209.1,
+      "note": ""
+    },
+    {
+      "id": 12,
+      "success": true,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 585.8,
+      "note": ""
+    },
+    {
+      "id": 13,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 627.2,
+      "note": ""
+    },
+    {
+      "id": 14,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 660.2,
+      "note": ""
+    },
+    {
+      "id": 15,
+      "success": false,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 573.4,
+      "note": "I couldn’t find a match in Delhi for 2 portions within ₹500 and your restrictions (nonveg diet). Would you like a different dish?"
+    },
+    {
+      "id": 16,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 603.2,
+      "note": ""
+    },
+    {
+      "id": 17,
+      "success": true,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 544.1,
+      "note": ""
+    },
+    {
+      "id": 18,
+      "success": true,
+      "violations": [],
+      "outcome": "clarify",
+      "calls": 1,
+      "latency_ms": 180.6,
+      "note": ""
+    },
+    {
+      "id": 19,
+      "success": true,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 515.6,
+      "note": ""
+    },
+    {
+      "id": 20,
+      "success": false,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 552.4,
+      "note": "I couldn’t find a match in Mumbai for 1 portion within ₹149 and your restrictions (veg diet and no tree nut). Would you like a different dish?"
+    },
+    {
+      "id": 21,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 654.5,
+      "note": ""
+    },
+    {
+      "id": 22,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 659.6,
+      "note": ""
+    },
+    {
+      "id": 23,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 681.7,
+      "note": ""
+    },
+    {
+      "id": 24,
+      "success": true,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 599.0,
+      "note": ""
+    },
+    {
+      "id": 25,
+      "success": true,
+      "violations": [],
+      "outcome": "clarify",
+      "calls": 1,
+      "latency_ms": 170.2,
+      "note": ""
+    },
+    {
+      "id": 26,
+      "success": true,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 553.9,
+      "note": ""
+    },
+    {
+      "id": 27,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 565.4,
+      "note": ""
+    },
+    {
+      "id": 28,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 629.7,
+      "note": ""
+    },
+    {
+      "id": 29,
+      "success": false,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 514.9,
+      "note": "I couldn’t find a match in Pune for 2 portions within ₹500 and your restrictions (nonveg diet). Would you like a different dish?"
+    },
+    {
+      "id": 30,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 589.1,
+      "note": ""
+    },
+    {
+      "id": 31,
+      "success": true,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 543.1,
+      "note": ""
+    },
+    {
+      "id": 32,
+      "success": true,
+      "violations": [],
+      "outcome": "clarify",
+      "calls": 1,
+      "latency_ms": 200.7,
+      "note": ""
+    },
+    {
+      "id": 33,
+      "success": true,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 643.7,
+      "note": ""
+    },
+    {
+      "id": 34,
+      "success": false,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 653.4,
+      "note": "I couldn’t find a match in Hyderabad for 1 portion within ₹149 and your restrictions (veg diet and no tree nut). Would you like a different dish?"
+    },
+    {
+      "id": 35,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 690.0,
+      "note": ""
+    },
+    {
+      "id": 36,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 637.3,
+      "note": ""
+    },
+    {
+      "id": 37,
+      "success": true,
+      "violations": [],
+      "outcome": "preview",
+      "calls": 5,
+      "latency_ms": 599.3,
+      "note": ""
+    },
+    {
+      "id": 38,
+      "success": true,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 585.4,
+      "note": ""
+    },
+    {
+      "id": 39,
+      "success": true,
+      "violations": [],
+      "outcome": "clarify",
+      "calls": 1,
+      "latency_ms": 201.5,
+      "note": ""
+    },
+    {
+      "id": 40,
+      "success": true,
+      "violations": [],
+      "outcome": "unavailable",
+      "calls": 2,
+      "latency_ms": 578.5,
+      "note": ""
+    }
+  ]
+}

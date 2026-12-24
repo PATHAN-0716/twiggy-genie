@@ -1,0 +1,13 @@
+services:
+  twiggy:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:-}
+      ORDER_STEP_SECONDS: ${ORDER_STEP_SECONDS:-30}
+    volumes:
+      - orders:/data
+    restart: unless-stopped
+volumes:
+  orders:

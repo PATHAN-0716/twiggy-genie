@@ -1,0 +1,27 @@
+name: Verify Twiggy
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.30"
+      - run: uv sync --frozen --python 3.13
+      - run: uv run --frozen ruff check twiggy scripts tests
+      - run: uv run --frozen ruff format --check twiggy scripts tests
+      - run: uv run --frozen python -m pytest -q
+      - run: uv run --frozen python -m scripts.evaluate --output ci-results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: ci-results.json
+      - run: docker build -t twiggy .
+      - name: Check the packaged server with an MCP client
+        run: |
+          docker run -d --name genie -p 8000:8000 twiggy
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://localhost:8000/health
+          uv run --frozen python -m scripts.mcp_smoke http://127.0.0.1:8000
