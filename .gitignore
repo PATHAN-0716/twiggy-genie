@@ -1,0 +1,15 @@
+.venv/
+.local/
+.env
+!.env.example
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.sqlite*
+*.db*
+*.log
+node_modules/
+playwright-report/
+*.egg-info/
+dist/
+build/
