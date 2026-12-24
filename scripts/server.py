@@ -26,6 +26,7 @@ def isolated():
             TWIGGY_DB=str(Path(tmp) / "checks.sqlite3"),
             ORDER_STEP_SECONDS="8",
             PYTHONUTF8="1",
+            GENIE_MODEL_URL="",
         )
         proc = subprocess.Popen(
             [

@@ -8,6 +8,7 @@ from mcp.server.fastmcp.exceptions import ToolError
 
 from . import db
 from . import language as lang
+from .planner import suggest_search
 from .tools import mcp
 
 YES = re.compile(
@@ -133,7 +134,8 @@ class Genie:
 
         cart = await self.call("view_cart")
         lines = cart["items"]
-        if not lines and not self.memory.pop("choosing", False):
+        offered = self.memory.pop("offered", [])
+        if not lines and not offered:
             self.memory.pop("limits", None)
         if re.fullmatch(
             r"(?:view(?: my)? cart|show (?:my )?cart|preview(?: order)?|checkout|check out|place order|order now|cart)[.! ]*",
@@ -145,6 +147,19 @@ class Genie:
                 "empty", "Your cart is empty. What would you like to eat?", choices=OPTIONS
             )
 
+        option = re.fullmatch(
+            r"(?:(?:add|take|pick|choose|order|i want) )?(?:the |option )?(first|second|third|fourth|[1-4])(?: one| option)?[.! ]*",
+            s,
+        )
+        if offered and option:
+            index = {"first": 1, "second": 2, "third": 3, "fourth": 4}.get(option[1], option[1])
+            if int(index) > len(offered):
+                return await self.finish("clarify", "Which of the listed dishes would you like?")
+            did, portions = offered[int(index) - 1]
+            s = f"add {did.lower()} for {portions}"
+        edit_match = re.fullmatch(r"make (d\d{4}) (\d+)", s)
+        if edit_match:
+            s = f"make it {edit_match[2]} {edit_match[1]}"
         qty = lang.quantity(s)
         if qty is not None and not 1 <= qty <= 50:
             return await self.finish("clarify", "How many portions would you like, from 1 to 50?")
@@ -216,6 +231,7 @@ class Genie:
 
         p = self.profile
         filters = lang.extract(s)
+        model_suggestion = False
         past = self.memory.get("limits", {})
         if "vegan" in s or re.search(
             r"allergic to (?:fish|sesame|mustard|celery)|(?:no |without )(?:onion|garlic|sesame)", s
@@ -240,11 +256,15 @@ class Genie:
                 s,
             )
         ):
-            return await self.finish(
-                "clarify",
-                "What sounds good right now — something spicy, mild, or sweet?",
-                choices=OPTIONS,
-            )
+            proposal = await suggest_search(s) if len(s.split()) >= 3 else None
+            if not proposal:
+                return await self.finish(
+                    "clarify",
+                    "What sounds good right now — something spicy, mild, or sweet?",
+                    choices=OPTIONS,
+                )
+            filters = proposal
+            model_suggestion = True
         if swapping and re.search("less spicy|mild", s):
             if target["dish"]["spice_level"] == 1:
                 return await self.finish(
@@ -274,7 +294,7 @@ class Genie:
             return await self.finish(
                 "blocked", f"That would exceed your ₹{cap:,} limit. No items were added."
             )
-        filters["max_price"] = remaining // qty
+        filters["max_price"] = min(filters.get("max_price", remaining), remaining // qty)
         if lines and (not swapping or len(lines) > 1):
             filters["query"] = (cart["restaurant_id"] + " " + filters.get("query", "")).strip()
         result = await self.call("search_restaurants", **filters)
@@ -306,14 +326,14 @@ class Genie:
             candidates.sort(key=lambda pair: pair[1]["eta_minutes"])
         else:
             candidates.sort(key=lambda x: (-x[1]["rating"], x[1]["eta_minutes"], x[1]["price"]))
-        if (
+        if model_suggestion or (
             re.search(
                 r"\b(?:show|options|browse|list|suggest|recommendations|menu|what do you have)\b", s
             )
             and not swapping
         ):
             self.memory["limits"] = saved
-            self.memory["choosing"] = True
+            self.memory["offered"] = [[d["id"], qty] for _, d in candidates[:4]]
             return await self.finish(
                 "options",
                 "Here are some matches. Which one would you like?",

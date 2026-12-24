@@ -23,5 +23,5 @@ jobs:
       - name: Check the packaged server with an MCP client
         run: |
           docker run -d --name genie -p 8000:8000 twiggy
-          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://localhost:8000/health
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/health || { docker logs genie; exit 1; }
           uv run --frozen python -m scripts.mcp_smoke http://127.0.0.1:8000

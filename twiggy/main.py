@@ -3,6 +3,7 @@ import json
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, Query, Request
@@ -12,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers, MutableHeaders
+from swagger_ui_bundle import swagger_ui_path
 
 from . import commerce as shop
 from . import db
@@ -29,11 +31,39 @@ async def lifespan(app):
         yield
 
 
-app = FastAPI(title="Twiggy Genie", version="1.0", lifespan=lifespan)
+app = FastAPI(title="Twiggy Genie", version="1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
 assets = db.ROOT / "static"
 app.mount("/static", StaticFiles(directory=assets), name="static")
 PUBLIC = {"/api/auth/signup", "/api/auth/login", "/api/eval/token", "/api/config"}
 limits = defaultdict(deque)
+
+# The same Bearer middleware secures REST and MCP. Describe it to OpenAPI clients too.
+default_schema = app.openapi
+
+
+def schema():
+    doc = default_schema()
+    doc["components"]["securitySchemes"] = {"session": {"type": "http", "scheme": "bearer"}}
+    for path, operations in doc["paths"].items():
+        if path.startswith("/api/") and path not in PUBLIC:
+            for operation in operations.values():
+                operation["security"] = [{"session": []}]
+    return doc
+
+
+app.openapi = schema
+
+
+@app.get("/docs", include_in_schema=False)
+def docs():
+    return FileResponse(assets / "api.html")
+
+
+@app.get("/docs/{file}", include_in_schema=False)
+def swagger_asset(file: str):
+    if file not in {"swagger-ui-bundle.js", "swagger-ui.css"}:
+        raise db.Problem("Asset not found.", 404)
+    return FileResponse(Path(swagger_ui_path) / file)
 
 
 def throttle(scope, path):
@@ -72,6 +102,10 @@ class Auth:
                 out["Content-Security-Policy"] = (
                     "default-src 'self'; img-src 'self' data:; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
                 )
+                if path == "/docs":
+                    out["Content-Security-Policy"] = out["Content-Security-Policy"].replace(
+                        "style-src 'self'", "style-src 'self' 'unsafe-inline'"
+                    )
                 if not path.startswith("/static/"):
                     out["Cache-Control"] = "no-store"
             await send(message)

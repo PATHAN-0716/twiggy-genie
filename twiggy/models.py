@@ -92,6 +92,11 @@ class Filters(Input):
     open_only: bool = True
     _allergens = field_validator("exclude_allergens")(normalize_allergens)
 
+    @field_validator("city")
+    @classmethod
+    def validate_city(cls, value):
+        return city_name(value) if value is not None else None
+
 
 class Dish(BaseModel):
     id: DishId

@@ -40,6 +40,10 @@ def ask(c, text):
 
 def test_user_auth(client):
     c = client
+    assert c.get("/docs").status_code == 200
+    assert c.get("/docs/swagger-ui.css").status_code == 200
+    schema = c.get("/openapi.json").json()
+    assert schema["paths"]["/api/cart"]["get"]["security"] == [{"session": []}]
     assert c.get("/api/cart").status_code == 401
     assert c.post("/mcp", json={}).status_code == 401
     credentials = {"email": "demo@example.com", "password": "random-sample"}
@@ -100,3 +104,36 @@ def test_hinglish_and_limits(client):
 async def test_real_mcp_transport():
     with isolated() as base:
         await smoke(base)
+
+
+def test_select_an_option_with_eta(client):
+    fresh(client)
+    choices = ask(client, "show me quick meals within 30 minutes")["suggestions"]
+    assert len(choices) >= 2 and all(x["eta_minutes"] <= 30 for x in choices)
+    selected = ask(client, "the second one")["cart"]
+    assert selected["items"][0]["dish"]["id"] == choices[1]["id"]
+
+
+async def test_model_can_only_suggest_search(monkeypatch):
+    import httpx
+
+    from twiggy.planner import suggest_search
+
+    monkeypatch.setenv("GENIE_MODEL_URL", "https://model.example/v1/chat/completions")
+    monkeypatch.setenv("GENIE_MODEL", "test")
+
+    def response(name):
+        def mock(request):
+            body = json.loads(request.content)
+            assert [tool["function"]["name"] for tool in body["tools"]] == ["search_restaurants"]
+            call = {"name": name, "arguments": json.dumps({"query": "dosa", "open_only": False})}
+            return httpx.Response(
+                200, json={"choices": [{"message": {"tool_calls": [{"function": call}]}}]}
+            )
+
+        return httpx.MockTransport(mock)
+
+    assert await suggest_search("a crispy crepe", response("search_restaurants")) == {
+        "query": "dosa"
+    }
+    assert await suggest_search("a crispy crepe", response("place_order")) is None
