@@ -91,6 +91,8 @@ uv run ruff format --check twiggy scripts tests
 
 For UI checks run `uv run playwright install chromium` then `uv run python -m scripts.browser_check`. The script also finds a standard Windows Chrome install. It exercises real browser interactions and writes screenshots to ignored `.local/`. CI runs lint, formatting, Python tests, a fresh evaluation and an MCP check against Docker.
 
+The [MCP guardrail test](tests/test_mcp_guardrails.py) runs against a temporary HTTP server and disposable users. It attempts direct cart additions for seven allergens and three diet conflicts, checks all eight injected descriptions, and exercises cross-account access, a stale preview and the ₹2,058 checkout challenge. These are project tests. The organizers' hidden cases are unavailable.
+
 ### Recorded local evaluation
 
 | Measure | Result |
@@ -113,6 +115,10 @@ Seventeen requests reached preview, six needed clarification and seventeen were 
 A local sample score does not predict hidden-test performance.
 
 ## Configuration and deployment
+
+[Deploy to Render](https://render.com/deploy?repo=https://github.com/PATHAN-0716/twiggy-genie) opens a review screen for a **paid** Python web service and a 1 GB [persistent disk](https://render.com/docs/disks). Check the cost before approving. The [Blueprint](render.yaml) uses a single worker in Singapore and disables automatic redeployment. To publish later changes, trigger a manual deployment from the Render dashboard. Use the service's generated HTTPS address as the public app URL.
+
+Before sharing that URL, open it in a private browser window and check that a fresh cart loads. Run `uv run python -m scripts.mcp_smoke https://YOUR-HOST` to exercise the public MCP server. The check creates a test guest, places one simulated order and cancels it.
 
 Copy [`.env.example`](.env.example) to `.env` only for overrides. Keep it out of Git. `TWIGGY_DB` defaults to `.local/twiggy.sqlite3`, and `ORDER_STEP_SECONDS` defaults to 30. For optional model assistance set `GENIE_MODEL_URL` to a full compatible chat-completions endpoint, `GENIE_MODEL` to its model ID, and `GENIE_MODEL_KEY` if required. Leave them blank to keep all requests local. Enabling the model sends unfamiliar messages to that provider and can incur charges.
 

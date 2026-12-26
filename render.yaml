@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: python
+    region: singapore
+    plan: starter
+    numInstances: 1
+    autoDeployTrigger: 'off'
+    buildCommand: python -m pip install uv==0.11.30 && uv sync --frozen --no-dev --no-install-project
+    startCommand: .venv/bin/python -m uvicorn twiggy.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.14"
+      - key: TWIGGY_DB
+        value: /var/data/twiggy.sqlite3
+    disk:
+      name: twiggy-data
+      mountPath: /var/data
+      sizeGB: 1
