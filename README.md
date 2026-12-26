@@ -116,6 +116,21 @@ A local sample score does not predict hidden-test performance.
 
 ## Configuration and deployment
 
+### Existing Render web service
+
+For a manually created service, select the `main` branch and leave **Root Directory** blank. Render reads [`.python-version`](.python-version) from the repository root. A service-level [`PYTHON_VERSION`](https://render.com/docs/python-version) takes priority, so remove any incompatible override or set it to `3.13.14`. Python 3.14 is outside this project's supported range.
+
+| Render setting | Value |
+| --- | --- |
+| Runtime | Python 3 |
+| Build command | `uv sync --frozen --no-dev --no-install-project` |
+| Start command | `.venv/bin/python -m uvicorn twiggy.main:app --host 0.0.0.0 --port $PORT --workers 1` |
+| Health check | `/health` |
+
+After changing the runtime or build settings, select **Manual Deploy → Clear build cache & deploy**. The build log should select Python 3.13.14. Verify that `/health` returns 120 restaurants and 3,000 dishes. For durable profiles and orders, attach a persistent disk at `/var/data` and set `TWIGGY_DB=/var/data/twiggy.sqlite3` on that service.
+
+### New Render service
+
 [Deploy to Render](https://render.com/deploy?repo=https://github.com/PATHAN-0716/twiggy-genie) opens a review screen for a **paid** Python web service and a 1 GB [persistent disk](https://render.com/docs/disks). Check the cost before approving. The [Blueprint](render.yaml) uses a single worker in Singapore and disables automatic redeployment. To publish later changes, trigger a manual deployment from the Render dashboard. Use the service's generated HTTPS address as the public app URL.
 
 Before sharing that URL, open it in a private browser window and check that a fresh cart loads. Run `uv run python -m scripts.mcp_smoke https://YOUR-HOST` to exercise the public MCP server. The check creates a test guest, places one simulated order and cancels it.

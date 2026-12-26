@@ -7,10 +7,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.11.30"
-      - run: uv sync --frozen --python 3.13
+      - name: Install with Render's interpreter policy
+        env:
+          UV_PYTHON_DOWNLOADS: never
+        run: |
+          uv sync --frozen
+          .venv/bin/python -c "import pathlib, platform; assert platform.python_version() == pathlib.Path('.python-version').read_text().strip()"
       - run: uv run --frozen ruff check twiggy scripts tests
       - run: uv run --frozen ruff format --check twiggy scripts tests
       - run: uv run --frozen python -m pytest -q
